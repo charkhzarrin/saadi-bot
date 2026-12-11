@@ -1,0 +1,30 @@
+name: saadi-bot
+
+# One job covers a 6-hour span and sends a poem every 5 minutes inside it,
+# so timing does not depend on GitHub's (often delayed) cron granularity.
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saadi-bot
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send a Saadi poem every 5 minutes (5h50m)
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: python bot.py --loop --every 300 --duration 21000
